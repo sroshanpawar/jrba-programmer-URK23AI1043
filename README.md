@@ -1,4 +1,4 @@
-# Velavan Parcel Service (JRBA Section 2 – Software Programmer)
+# Vaigai Parcel Service (JRBA Section 2 – Software Programmer)
 
 - **Student**: Roshan Shashikant Pawar (`URK23AI1043`)
 - **College**: Karunya Institute of Technology and Sciences (`777`)
