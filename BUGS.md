@@ -1,0 +1,10 @@
+# Billing Bug Log
+
+| # | Function | What goes wrong | Cause in the code | Fix | How I found it |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `round_up_kg` | Fractional weights round down (e.g. `2.3` returns `2` instead of `3`). | Used `int(weight_kg)`, which truncates toward zero. | Replaced `int(weight_kg)` with `math.ceil(weight_kg)`. | `test_round_up_kg_rounds_up` failed with `assert 2 == 3`. |
+| 2 | `chargeable_weight` | Returns the lower weight instead of the higher weight (e.g. `(2, 40, 30, 20)` returns `2` instead of `5`). | Passed `min(actual_kg, volumetric)` to `round_up_kg`. | Changed `min` to `max(actual_kg, volumetric)`. | `test_chargeable_weight_uses_higher` failed with `assert 2 == 5`. |
+| 3 | `parse_amount` | Raises `ValueError` on amounts with thousands separators such as `"Rs 1,250"`. | Only removed `"Rs"` and spaces, leaving commas in the string before `int()`. | Added `.replace(",", "")` before `.strip()`. | `test_parse_amount_handles_commas_and_spaces` raised `ValueError: invalid literal for int() with base 10: '1,250'`. |
+| 4 | `discount_percent` | Boundary amounts `5000` and `20000` receive the lower slab (`0%` and `5%`). | Compared with strict `monthly_amount > minimum` instead of inclusive. | Changed `>` to `monthly_amount >= minimum`. | `test_discount_percent_inclusive_thresholds` failed at `5000` with `assert 0 == 5`. |
+| 5 | `add_line` | Successive calls without `lines` append to the same list across separate invoices. | Used a mutable default parameter `lines=[]`, shared across calls. | Changed default to `lines=None` and initialized `lines = []` inside the function. | `test_add_line_does_not_share_default_list` showed `first` gained the second call's item. |
+| 6 | `invoice_total` | Skips the first line item when summing `subtotal` (single-line invoice totals `0`). | Loop used `range(1, len(lines))`, starting at index `1` instead of `0`. | Iterated directly over all items with `for line in lines:`. | `test_invoice_total_includes_first_line` failed with `subtotal: 2500` instead of `5500`. |
